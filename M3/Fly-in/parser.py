@@ -192,5 +192,5 @@ def parse_map(file: str) -> Map:
     return Map(result, graph)
 
 
-parse_map("01_linear_path.txt")
+# parse_map("01_linear_path.txt")
 # parse_map("01_maze_nightmare.txt")

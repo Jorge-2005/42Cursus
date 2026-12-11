@@ -17,7 +17,7 @@ class Graph():
         """Add a new zone to the graph."""
 
         if new_zone.name in self.zones:
-            raise Error(f"The zone '{new_zone}' already exist")
+            raise Error(f"The zone '{new_zone.name}' already exist")
 
         self.zones[new_zone.name] = new_zone
         self.connections[new_zone.name] = []
@@ -81,7 +81,7 @@ class Graph():
 
     def get_neighbors(self, zone: str) -> list[Zone]:
         """Get all zones directly connected to the specified zone except
-        if the ZoneType is BLOCKED."""
+        if the ZoneType is BLOCKED."""  # cambiarlo por 1 linea
 
         if zone not in self.connections:
             raise Error(f"Zone '{zone}' not found")

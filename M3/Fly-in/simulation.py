@@ -7,12 +7,12 @@ from error import Error
 class Simulation():
     """Run the turn-by-turn movement of all the drones."""
 
-    def __init__(self, map_info: Map, path: list[Zone]) -> None:
+    def __init__(self, map_info: Map, paths: list[list[Zone]]) -> None:
         """Create the drones and the counters used in every turn."""
 
         self.graph = map_info.graph
         self.drones: list[Drone] = [
-            Drone(f"D{i}", path) for i in range(1, map_info.nb_drones + 1)]
+            Drone(f"D{i}", path) for i, path in enumerate(paths, start=1)]
         self.occupancy: dict[str, int] = {
             name: 0 for name in self.graph.zones}
         self.link_usage: dict[Connection, int] = {}
@@ -27,7 +27,9 @@ class Simulation():
             current.name, next_zone.name)
 
         if not next_zone.end_hub:
-            if self.occupancy[next_zone.name] >= next_zone.max_drones:
+            busy: int = (self.occupancy[next_zone.name]
+                         - self.leaving_soon(next_zone))
+            if busy >= next_zone.max_drones:
                 return False
 
         if self.link_usage.get(connection, 0) >= connection.max_link_capacity:
@@ -94,3 +96,23 @@ class Simulation():
                 raise Error("The drones are stuck, no movement is possible")
             print(" ".join(movements))
             self.turns += 1
+
+    def leaving_soon(self, zone: Zone) -> int:
+        """Count the drones inside a restricted zone that will leave it
+        next turn because their next zone is the end."""
+
+        if zone.zone_type != ZoneTypes.RESTRICTED:
+            return 0
+
+        count: int = 0
+        for d in self.drones:
+            if (not d.has_ended and not d.in_flight
+                    and d.get_current_zone() == zone
+                    and d.get_next_zone().end_hub):
+                count += 1
+        if count == 0:
+            return 0
+
+        link: Connection = self.graph.get_connection(
+            zone.name, self.graph.get_end().name)
+        return min(count, link.max_link_capacity)
